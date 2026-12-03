@@ -14,22 +14,23 @@
 | `超出大小限制.bin` | 21 MB 定长数据：验证 20 MiB 上传上限拒绝 |
 | `render/page-1.png`、`page-2.png` | 上述 2 页 PDF 的 1275×1650 渲染基准图，用于比对按页渲染结果 |
 
-## 使用顺序
+## Windows 现场使用
 
-仓库中的 `test_materials/demo/` 含 19 个可直接在文件选择框中打开的样本。D-01 用于阅读与分享，D-02 用于多页阅读，D-03 至 D-05 用于拒绝上传，document-01 至 document-14 用于文件库分页。账号、索引和已上传记录需要在本机演示库中按下列步骤初始化。
+先按 `docs/team/getting-started.md` 安装项目后端及前端依赖。主站解释器需要可导入 cv2；生成加密样本的解释器需要安装主系统依赖及 pypdf；浏览器检查使用项目 Playwright 对应的 Chromium。在仓库根目录执行：
 
-从仓库根目录运行接口核验时，可把样本目录参数指定为 `test_materials/demo`。接口脚本位于 `scripts/verify_test_cases.py`，浏览器脚本位于 `pdf_system/frontend/scripts/verify-demo-ui.mjs`。实验数据库、存储目录与服务端须指向同一套演示数据。
+```powershell
+python scripts/run_demo_checks.py --manual
+```
 
-1. 先按 `docs/team/getting-started.md` 起服务，登录页出现即说明主链路可用。
-2. 需要成体系的账号与样本时，用脚本一次生成，不必手工注册：
+脚本使用新的临时 SQLite 库和存储目录，准备三个角色账号、14 条分页记录和检索索引，启动正常网页/接口（5173/8000）及降级网页/接口（5174/8001）。终端打印实际目录。演示期间保持终端开启，全部结束后回车。文件选择框使用仓库内的 `test_materials/demo`。
 
-   ```powershell
-   cd pdf_system
-   python -m backend.scripts.prepare_demo --seed --seed-index --api http://127.0.0.1:8000
-   ```
+在独立的另一套临时环境上运行 36 条接口检查与 4 项浏览器检查：
 
-   该命令产出 D-01～D-05 样本、`document-01.pdf`～`document-14.pdf`、三个角色账号与检索夹具，落在 `pdf_system/test_materials/demo/`。
-3. 本目录的文件用于脚本之外的补充场景：故意损坏、超限、真实排版扫描。
+```powershell
+python scripts/run_demo_checks.py
+```
+
+默认用 `pdf_system/.venv/Scripts/python.exe` 启动后端，用执行启动器的 Python 准备样本。解释器位置不同可传 `--backend-python` 和 `--prepare-python`。自动模式使用 18640、18641、18650、18651 端口；结果保存在打印目录的 results.json。两种模式均不启动 OCR worker，以便观察排队、取消与重试。演示用账号和索引由脚本写入临时数据库。
 
 ## 注意事项
 
