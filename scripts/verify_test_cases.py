@@ -118,7 +118,7 @@ def main():
         sample = SAMPLES / f"document-{index:02d}.pdf"
         c.post(f"{API}/files", headers=h(tok),
                files={"file": (sample.name, sample.read_bytes(), "application/pdf")})
-    sys.path.insert(0, r"C:\Users\Administrator\Desktop\se_course_design\pdf_system")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pdf_system"))
     from backend.scripts.prepare_demo import seed_index as seed_fixture
     seeded = seed_fixture(ua, limit=3)
     print(f"  检索夹具：{seeded}")

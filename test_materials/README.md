@@ -16,6 +16,10 @@
 
 ## 使用顺序
 
+仓库中的 `test_materials/demo/` 含 19 个可直接在文件选择框中打开的样本。D-01 用于阅读与分享，D-02 用于多页阅读，D-03 至 D-05 用于拒绝上传，document-01 至 document-14 用于文件库分页。账号、索引和已上传记录需要在本机演示库中按下列步骤初始化。
+
+从仓库根目录运行接口核验时，可把样本目录参数指定为 `test_materials/demo`。接口脚本位于 `scripts/verify_test_cases.py`，浏览器脚本位于 `pdf_system/frontend/scripts/verify-demo-ui.mjs`。实验数据库、存储目录与服务端须指向同一套演示数据。
+
 1. 先按 `docs/team/getting-started.md` 起服务，登录页出现即说明主链路可用。
 2. 需要成体系的账号与样本时，用脚本一次生成，不必手工注册：
 
