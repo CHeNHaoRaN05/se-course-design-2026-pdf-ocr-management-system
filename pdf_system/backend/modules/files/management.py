@@ -135,7 +135,7 @@ class BulkResult(BaseModel):
     failed: int
 
 
-@router.post("/bulk", response_model=BulkResult, responses={207: {"model": BulkResult}, 409: {"model": BulkResult}})
+@router.post("/bulk", include_in_schema=False, response_model=BulkResult, responses={207: {"model": BulkResult}, 409: {"model": BulkResult}})
 def bulk(body: Bulk, session: Session = Depends(get_session), user: Principal = Depends(require_editor)):
     # 全批归属检查在任何修改前进行，越权不暴露名称，且不产生前序写入。
     records = []
@@ -272,7 +272,7 @@ def generate(session, settings, user, plans, source_ids):
         raise
 
 
-@router.post("/merge", status_code=201, response_model=FileOut)
+@router.post("/merge", include_in_schema=False, status_code=201, response_model=FileOut)
 def merge(body: Merge, request: Request, session: Session = Depends(get_session), user: Principal = Depends(require_editor)):
     settings = request.app.state.settings
     files = sources(session, settings, user, body.file_ids)
@@ -281,7 +281,7 @@ def merge(body: Merge, request: Request, session: Session = Depends(get_session)
     return generate(session, settings, user, [(body.name, [(path, list(range(count))) for path, count in files])], body.file_ids)[0]
 
 
-@router.post("/{file_id}/split", status_code=201, response_model=list[FileOut])
+@router.post("/{file_id}/split", include_in_schema=False, status_code=201, response_model=list[FileOut])
 def split(file_id: str, body: Split, request: Request, session: Session = Depends(get_session), user: Principal = Depends(require_editor)):
     settings = request.app.state.settings
     path, count = sources(session, settings, user, [file_id])[0]

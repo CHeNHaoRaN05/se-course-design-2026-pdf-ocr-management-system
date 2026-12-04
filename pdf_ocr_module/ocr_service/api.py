@@ -20,6 +20,7 @@ from .schemas import Correction, FileOut, JobCreate, JobOut, PageOut, SearchOut
 from .tables import assign_cells
 
 router = APIRouter(prefix="/api/v1/ocr", tags=["OCR"])
+extended_router = APIRouter(prefix="/api/v1/ocr", tags=["OCR"])
 
 
 def db(request: Request):
@@ -209,7 +210,7 @@ def get_page(job_id: str, page_no: int, session=Depends(db), user=Depends(curren
     return page_view(page)
 
 
-@router.get("/jobs/{job_id}/pages/{page_no}/image")
+@extended_router.get("/jobs/{job_id}/pages/{page_no}/image")
 def page_image(job_id: str, page_no: int, request: Request, session=Depends(db), user=Depends(current_user)):
     owned(session.get(Job, job_id), user)
     page = session.scalar(select(Page).where(Page.job_id == job_id, Page.page_no == page_no))
@@ -221,7 +222,7 @@ def page_image(job_id: str, page_no: int, request: Request, session=Depends(db),
                         media_type="image/png", headers={"Cache-Control": "private, no-store"})
 
 
-@router.patch("/jobs/{job_id}/pages/{page_no}", response_model=PageOut)
+@extended_router.patch("/jobs/{job_id}/pages/{page_no}", response_model=PageOut)
 def correct(job_id: str, page_no: int, body: Correction, session=Depends(db), user=Depends(editor)):
     job = owned(session.get(Job, job_id), user)
     # Hold file row through correction + index update, so enqueue cannot race the edit.
@@ -322,7 +323,7 @@ def search(request: Request, q: str = Query(min_length=1, max_length=100), limit
         job_id=i.job_id, revision=i.revision, snippet=i.content[max(0, i.content.find(q)-40):max(0, i.content.find(q)-40)+200]) for i, name in rows])
 
 
-@router.get("/usage")
+@extended_router.get("/usage")
 def usage(session=Depends(db), user=Depends(current_user)):
     # Always the caller's own usage, including for administrators.
     statuses = session.execute(select(Job.status, func.count()).where(Job.owner_id == user.user_id).group_by(Job.status)).all()
@@ -331,19 +332,20 @@ def usage(session=Depends(db), user=Depends(current_user)):
     return dict(files=count, storage_bytes=size, recognized_page_results=recognized, jobs_by_status=dict(statuses))
 
 
-@router.get("/audit")
+@extended_router.get("/audit")
 def audit_log(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0, le=10000), session=Depends(db), user=Depends(current_user)):
     query = select(Audit).where(Audit.actor_id == user.user_id).order_by(Audit.created_at.desc(), Audit.id).limit(limit).offset(offset)
     return [{k: getattr(row, k) for k in ("action", "resource_id", "detail", "created_at")} for row in session.scalars(query)]
 
 
-def install(app: FastAPI, settings: Settings, before_enqueue=None):
+def install(app: FastAPI, settings: Settings, before_enqueue=None, *, document_extended_routes=True):
     if len(settings.jwt_secret) < 32:
         raise ValueError("Set OCR_JWT_SECRET to a private random value of at least 32 characters")
     engine, sessions = database(settings)
     app.state.ocr_settings, app.state.ocr_engine, app.state.ocr_sessions = settings, engine, sessions
     app.state.ocr_before_enqueue = before_enqueue or (lambda session, user, file, pages: None)
     app.include_router(router)
+    app.include_router(extended_router, include_in_schema=document_extended_routes)
 
 
 def create_app(settings: Settings | None = None):

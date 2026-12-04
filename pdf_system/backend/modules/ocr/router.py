@@ -31,7 +31,7 @@ def capabilities(request: Request, session: Session = Depends(get_session), user
             "quota": quota_usage(session, user.user_id)}
 
 
-@router.get("/usage", response_model=dict)
+@router.get("/usage", include_in_schema=False, response_model=dict)
 def usage(request: Request, session: Session = Depends(get_session), user: Principal = Depends(current_user)):
     _require_mounted(request)
     return {"quota": quota_usage(session, user.user_id), "ocr": ocr_usage(session, user.user_id)}
