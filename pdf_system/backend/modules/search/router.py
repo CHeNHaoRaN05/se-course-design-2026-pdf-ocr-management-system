@@ -15,7 +15,7 @@ from ...core.errors import bad_request
 from ...core.principal import Principal, current_user
 from .service import search, suggest_files
 
-router = APIRouter(prefix="/search", tags=["03 OCR 与检索·丙"])
+router = APIRouter(prefix="/search", tags=["03 OCR 与检索·黄俞富"])
 
 
 @router.get("", response_model=dict)

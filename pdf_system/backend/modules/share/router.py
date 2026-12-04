@@ -18,7 +18,7 @@ from . import service, throttle
 from ...core.audit import audit
 from .schemas import ShareCreate, ShareOut, ShareStats
 
-router = APIRouter(prefix="/share", tags=["01 分享与协作·甲"])
+router = APIRouter(prefix="/share", tags=["01 分享与协作·陈浩然"])
 
 
 def _out(link: ShareLink, base_url: str) -> ShareOut:

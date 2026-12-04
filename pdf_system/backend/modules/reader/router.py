@@ -11,7 +11,7 @@ from .schemas import AnnotationIn, AnnotationOut, BookmarkIn, BookmarkOut
 from .service import (add_annotation, add_bookmark, list_annotations, list_bookmarks,
                       remove_annotation, remove_bookmark)
 
-router = APIRouter(prefix="/files/{file_id}/reader", tags=["02 文件管理与阅读器·乙"])
+router = APIRouter(prefix="/files/{file_id}/reader", tags=["02 文件管理与阅读器·岳浩睿"])
 
 
 @router.get("/bookmarks", response_model=list[BookmarkOut])

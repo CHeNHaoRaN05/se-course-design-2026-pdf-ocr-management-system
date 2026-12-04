@@ -16,7 +16,7 @@ from .management import router as management_router
 
 router = APIRouter()
 router.include_router(management_router)
-legacy_router = APIRouter(prefix="/files", tags=["02 文件管理与阅读器·乙"])
+legacy_router = APIRouter(prefix="/files", tags=["02 文件管理与阅读器·岳浩睿"])
 
 
 def view(record) -> dict:

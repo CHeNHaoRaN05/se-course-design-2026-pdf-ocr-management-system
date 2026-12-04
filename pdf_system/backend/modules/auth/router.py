@@ -17,7 +17,7 @@ from .schemas import ChangePasswordIn, DisabledUpdate, LoginIn, RegisterIn, Role
 from ...core.pagination import PageResult
 from .service import change_password, login, logout, refresh, register, set_disabled
 
-router = APIRouter(prefix="/auth", tags=["01 用户与权限·甲"])
+router = APIRouter(prefix="/auth", tags=["01 用户与权限·陈浩然"])
 
 
 @router.post("/register", status_code=201, response_model=TokenOut)
