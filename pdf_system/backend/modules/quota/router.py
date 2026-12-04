@@ -8,7 +8,7 @@ from ...core.principal import Principal, current_user
 from ...models import File
 from .service import usage
 
-router = APIRouter(prefix="/quota", tags=["01 用户与权限·陈浩然"])
+router = APIRouter(prefix="/quota")
 
 
 @router.get("", include_in_schema=False, response_model=dict)

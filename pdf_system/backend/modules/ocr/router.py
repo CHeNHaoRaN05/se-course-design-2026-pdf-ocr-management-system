@@ -14,7 +14,7 @@ from ..quota.service import usage as quota_usage
 from .lifecycle import TERMINAL, ocr_usage
 from .quota import settle_job
 
-router = APIRouter(prefix="/ocr-host", tags=["03 OCR 与检索·黄俞富"])
+router = APIRouter(prefix="/ocr-host")
 
 
 def _require_mounted(request: Request) -> None:

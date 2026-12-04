@@ -29,7 +29,7 @@ def reconcile_terminal(sessions):
             log.exception("Quota reconciliation failed for job=%s", ident)
 
 
-def mount_ocr(app, settings):
+def mount_ocr(app, settings, *, tag: str):
     from .bridge import set_ready
     set_ready(False)
     if not settings.ocr_enabled:
@@ -55,7 +55,7 @@ def mount_ocr(app, settings):
             jwt_secret=settings.jwt_secret, jwt_issuer=settings.jwt_issuer, jwt_audience=settings.jwt_audience,
             device=settings.ocr_device, max_upload_bytes=settings.max_upload_bytes,
             max_pages=settings.max_pages, max_pixels=settings.max_pixels, development_mode=False)
-        install(app, cfg, before_enqueue=make_before_enqueue(settings), document_extended_routes=False)
+        install(app, cfg, before_enqueue=make_before_enqueue(settings), document_extended_routes=False, tag=tag)
         def host_principal(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
             principal = resolve_principal(request, credentials)
             return OcrPrincipal(principal.user_id, principal.role)

@@ -21,7 +21,7 @@ from .schemas import FileOut, FileQueryOut, TrashOut
 from ...core.pagination import PageResult
 from ...core.audit import audit
 
-router = APIRouter(prefix="/files", tags=["02 文件管理"])
+router = APIRouter(prefix="/files")
 MAX_OFFSET = 1_000_000
 MediaType = Literal["application/pdf", "image/png", "image/jpeg"]
 Status = Literal["none", "queued", "running", "retry_wait", "succeeded", "partial_success", "failed", "cancelled"]

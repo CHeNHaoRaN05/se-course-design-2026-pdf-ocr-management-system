@@ -24,6 +24,11 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 log = logging.getLogger("pdf_system")
 
 
+ACCESS_TAG = "陈浩然 · 用户权限、分享与审计"
+FILES_TAG = "岳浩睿 · 文件管理与阅读器"
+OCR_TAG = "黄俞富 · OCR、导出与检索"
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     validate(settings)
@@ -42,21 +47,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings, app.state.engine, app.state.sessions = settings, engine, sessions
     app.state.ocr_mounted = False
 
-    @app.get("/health", tags=["00 系统"])
+    @app.get("/health", tags=[ACCESS_TAG])
     def health():
         return {"status": "ok", "ocr_mounted": app.state.ocr_mounted,
                 "database": settings.database_url.split("://", 1)[0]}
 
     prefix = settings.api_prefix
-    app.include_router(auth_router, prefix=prefix)
-    app.include_router(audit_router, prefix=prefix)
-    app.include_router(quota_router, prefix=prefix)
-    app.include_router(files_router, prefix=prefix)
-    app.include_router(reader_router, prefix=prefix)
-    app.include_router(search_router, prefix=prefix)
-    app.include_router(share_router, prefix=prefix)
-    app.include_router(ocr_host_router, prefix=prefix)
+    app.include_router(auth_router, prefix=prefix, tags=[ACCESS_TAG])
+    app.include_router(audit_router, prefix=prefix, tags=[ACCESS_TAG])
+    app.include_router(quota_router, prefix=prefix, tags=[ACCESS_TAG])
+    app.include_router(files_router, prefix=prefix, tags=[FILES_TAG])
+    app.include_router(reader_router, prefix=prefix, tags=[FILES_TAG])
+    app.include_router(search_router, prefix=prefix, tags=[OCR_TAG])
+    app.include_router(share_router, prefix=prefix, tags=[ACCESS_TAG])
+    app.include_router(ocr_host_router, prefix=prefix, tags=[OCR_TAG])
 
     # 丙：挂载独立 OCR 模块（自带 /api/v1/ocr 路由）
-    mount_ocr(app, settings)
+    mount_ocr(app, settings, tag=OCR_TAG)
     return app

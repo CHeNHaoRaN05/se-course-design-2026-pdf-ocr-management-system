@@ -19,8 +19,8 @@ from .queue import TERMINAL, release_file, write_index
 from .schemas import Correction, FileOut, JobCreate, JobOut, PageOut, SearchOut
 from .tables import assign_cells
 
-router = APIRouter(prefix="/api/v1/ocr", tags=["OCR"])
-extended_router = APIRouter(prefix="/api/v1/ocr", tags=["OCR"])
+router = APIRouter(prefix="/api/v1/ocr")
+extended_router = APIRouter(prefix="/api/v1/ocr")
 
 
 def db(request: Request):
@@ -338,14 +338,14 @@ def audit_log(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0,
     return [{k: getattr(row, k) for k in ("action", "resource_id", "detail", "created_at")} for row in session.scalars(query)]
 
 
-def install(app: FastAPI, settings: Settings, before_enqueue=None, *, document_extended_routes=True):
+def install(app: FastAPI, settings: Settings, before_enqueue=None, *, document_extended_routes=True, tag: str = "OCR"):
     if len(settings.jwt_secret) < 32:
         raise ValueError("Set OCR_JWT_SECRET to a private random value of at least 32 characters")
     engine, sessions = database(settings)
     app.state.ocr_settings, app.state.ocr_engine, app.state.ocr_sessions = settings, engine, sessions
     app.state.ocr_before_enqueue = before_enqueue or (lambda session, user, file, pages: None)
-    app.include_router(router)
-    app.include_router(extended_router, include_in_schema=document_extended_routes)
+    app.include_router(router, tags=[tag])
+    app.include_router(extended_router, tags=[tag], include_in_schema=document_extended_routes)
 
 
 def create_app(settings: Settings | None = None):

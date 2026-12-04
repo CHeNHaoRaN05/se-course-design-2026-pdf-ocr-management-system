@@ -9,7 +9,7 @@ from ...core.principal import Principal, require_admin
 from ...models.audit import AuditLog
 from ...core.errors import bad_request
 
-router = APIRouter(prefix="/audit", tags=["01 审计查询"])
+router = APIRouter(prefix="/audit")
 
 
 class AuditOut(BaseModel):
